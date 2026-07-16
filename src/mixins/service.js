@@ -11,6 +11,13 @@ export default {
       this.endpoint = this.endpoint.slice(0, -1);
     }
   },
+  beforeUnmount: function () {
+    // 清理通过 startPolling 注册的定时器，避免组件卸载（如切换页面）后继续轮询
+    if (this._timers) {
+      for (const id of this._timers) clearInterval(id);
+      this._timers = null;
+    }
+  },
   methods: {
     fetch: function (path, init, json = true) {
       let options = {};
@@ -54,13 +61,20 @@ export default {
 
         if (!success) {
           throw new Error(
-            `Fail to fetch ressource: (${response.status} error)`,
+            `Fail to fetch resource: (${response.status} error)`,
             { cause: response },
           );
         }
 
         return json ? response.json() : response.text();
       });
+    },
+    // 注册会被自动清理的轮询定时器；用法同 setInterval，卸载时由 beforeUnmount 统一 clearInterval
+    startPolling: function (fn, interval) {
+      if (!this._timers) this._timers = [];
+      const id = setInterval(fn, interval);
+      this._timers.push(id);
+      return id;
     },
   },
 };

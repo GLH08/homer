@@ -54,7 +54,7 @@ export default {
   created: function () {
     const checkInterval = parseInt(this.item.checkInterval, 10) || 0;
     if (checkInterval > 0) {
-      setInterval(() => this.fetchConfig(), checkInterval);
+      this.startPolling(() => this.fetchConfig(), checkInterval);
     }
 
     this.fetchConfig();
@@ -84,7 +84,7 @@ export default {
             for (var i = 0; i < queue.length; i++) {
               if (queue[i].trackedDownloadStatus == "warning") {
                 this.warnings++;
-              } else if (queue[i].trackedDownloadStaus == "error") {
+              } else if (queue[i].trackedDownloadStatus == "error") {
                 this.errors++;
               }
             }

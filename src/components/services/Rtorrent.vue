@@ -48,7 +48,14 @@ export default {
   name: "RTorrent",
   props: { item: Object },
   // Properties for download, upload, torrent count and errors.
-  data: () => ({ dl: null, ul: null, count: null, error: null }),
+  data: () => ({
+    dl: null,
+    ul: null,
+    count: null,
+    error: null,
+    rateTimer: null,
+    torrentTimer: null,
+  }),
   // Computed properties for the rate labels.
   computed: {
     downRate: function () {
@@ -65,16 +72,21 @@ export default {
     const torrentInterval = parseInt(this.item.torrentInterval, 10) || 0;
 
     if (rateInterval > 0) {
-      setInterval(() => this.fetchRates(), rateInterval);
+      this.rateTimer = setInterval(() => this.fetchRates(), rateInterval);
     }
 
     if (torrentInterval > 0) {
-      setInterval(() => this.fetchCount(), torrentInterval);
+      this.torrentTimer = setInterval(() => this.fetchCount(), torrentInterval);
     }
 
     // Fetch the initial values.
     this.fetchRates();
     this.fetchCount();
+  },
+  beforeUnmount() {
+    // Rtorrent 不使用 service mixin（走 XML-RPC + 原生 fetch），需自行清理定时器
+    if (this.rateTimer) clearInterval(this.rateTimer);
+    if (this.torrentTimer) clearInterval(this.torrentTimer);
   },
   methods: {
     // Perform two calls to the XML-RPC service and fetch download
