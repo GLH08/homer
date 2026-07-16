@@ -27,6 +27,7 @@ package-lock.json
 pnpm-lock.yaml
 
 # Local files
+config.txt
 配置.txt
 样例.html
 homarr.png

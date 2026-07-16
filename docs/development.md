@@ -36,16 +36,14 @@ pnpm dev
 </template>
 
 <script>
-import Generic from "./Generic.vue";
+import service from "@/mixins/service.js";
 
 export default {
   name: "MyNewService",
+  mixins: [service],
   props: {
     item: Object,
   },
-  components: {
-    Generic,
-  }
 };
 </script>
 ```
