@@ -37,3 +37,7 @@ homarr.png
 # Specific Agent file
 CLAUDE.md
 GEMINI.md
+
+# Local tooling (Trellis workspace + Claude Code config)
+.trellis/
+.claude/
