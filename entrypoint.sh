@@ -5,52 +5,34 @@
 CONFIG_FILE="/www/assets/config.yml"
 TEMPLATE_FILE="/www/assets/config.yml.template"
 
-# 替换环境变量
-replace_env_vars_in_file() {
-    # 如果存在模板文件，生成 config.yml
+# 用 envsubst 替换 ${VAR}
+# 只替换模板里以 ${VAR} 引用的变量，避免误伤配置值里的字面量 $
+replace_env_vars() {
+    src="$TEMPLATE_FILE"
+    [ -f "$src" ] || src="$CONFIG_FILE"
+    [ -f "$src" ] || return 0
+
+    # 提取 ${VAR} 引用的变量名，构造 envsubst 的 SHELL_FORMAT
+    fmt=$(grep -oE '\$\{[A-Za-z_][A-Za-z0-9_]*' "$src" | sed 's/\${/\$/' | sort -u | tr '\n' ' ')
+
+    # 没有 ${VAR} 引用就无需替换
+    if [ -z "$fmt" ]; then
+        [ -f "$TEMPLATE_FILE" ] && cp "$TEMPLATE_FILE" "$CONFIG_FILE"
+        return 0
+    fi
+
     if [ -f "$TEMPLATE_FILE" ]; then
-        cp "$TEMPLATE_FILE" "$CONFIG_FILE.tmp"
-        
-        for var in $(set | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' | cut -d= -f1); do
-            case "$var" in
-                PATH|HOME|USER|PWD|SHELL|TERM|HOSTNAME|IFS) continue ;;
-            esac
-            value=$(eval echo \$$var 2>/dev/null)
-            value=$(echo "$value" | sed 's/[&\/|]/\\&/g')
-            
-            if grep -q "\${$var}" "$CONFIG_FILE.tmp" 2>/dev/null; then
-                # 使用双引号防止带空格的 value 造成命令分割错误
-                sed -i "s|\${${var}}|${value}|g" "$CONFIG_FILE.tmp"
-            fi
-        done
-        
-        mv "$CONFIG_FILE.tmp" "$CONFIG_FILE"
+        envsubst "$fmt" < "$TEMPLATE_FILE" > "$CONFIG_FILE"
         echo "[Homer] Environment variables replaced from template"
     else
-        # 兼容旧逻辑
-        if [ ! -f "$CONFIG_FILE" ]; then
-            return
-        fi
-
-        cp "$CONFIG_FILE" "$CONFIG_FILE.tmp"
-        for var in $(set | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' | cut -d= -f1); do
-            case "$var" in
-                PATH|HOME|USER|PWD|SHELL|TERM|HOSTNAME|IFS) continue ;;
-            esac
-            value=$(eval echo \$$var 2>/dev/null)
-            value=$(echo "$value" | sed 's/[&\/|]/\\&/g')
-            if grep -q "\${$var}" "$CONFIG_FILE.tmp" 2>/dev/null; then
-                sed -i "s|\${${var}}|${value}|g" "$CONFIG_FILE.tmp"
-            fi
-        done
-        
-        if cat "$CONFIG_FILE.tmp" > "$CONFIG_FILE" 2>/dev/null; then
-            rm "$CONFIG_FILE.tmp"
+        tmp=$(mktemp)
+        envsubst "$fmt" < "$CONFIG_FILE" > "$tmp"
+        if cat "$tmp" > "$CONFIG_FILE" 2>/dev/null; then
             echo "[Homer] Environment variables replaced in-place"
         else
-            rm "$CONFIG_FILE.tmp"
-            echo "[Homer] Warning: Could not replace environment variables in-place (possibly ready-only or bind mount issue)"
+            echo "[Homer] Warning: Could not replace env vars in-place (read-only mount?)"
         fi
+        rm -f "$tmp"
     fi
 }
 
@@ -66,7 +48,7 @@ if [ "${INIT_ASSETS}" = "1" ] && [ ! -f "/www/assets/config.yml" ]; then
 fi
 
 # 替换环境变量
-replace_env_vars_in_file
+replace_env_vars
 
 # 启动服务
 echo "Starting webserver"
