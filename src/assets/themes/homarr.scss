@@ -85,7 +85,9 @@ body #app.theme-homarr {
   }
 
   .card-content {
-    padding: 1rem 1.25rem;
+    // 只调纵向内边距：横向由 base 层按 --card-text-start 为绝对定位的图标让位，
+    // 若在此用 padding 简写会把图标让位偏移一并覆盖，导致标题与图标重叠（v26 移植修复）
+    padding-block: 1rem;
     position: relative;
   }
 
