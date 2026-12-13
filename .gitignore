@@ -22,9 +22,17 @@ yarn-error.log*
 
 # App configuration
 config.yml
+.env
+
+# Local files
+config.txt
 
 .drone.yml
 
 # Specific Agent file
 CLAUDE.md
 GEMINI.md
+
+# Local tooling (Trellis workspace + Claude Code config)
+.trellis/
+.claude/
