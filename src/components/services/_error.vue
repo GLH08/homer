@@ -2,7 +2,7 @@
   <Generic
     :item="item"
     :title="error.message"
-    subtitle="Failed to load component"
+    :subtitle="$t('error.failedToLoad')"
     class="component-error"
   >
     <template #aside>⚠️</template>

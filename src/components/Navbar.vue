@@ -5,7 +5,7 @@
         <div v-if="hasLinks" class="navbar-brand is-hidden-desktop">
           <a
             role="button"
-            aria-label="menu"
+            :aria-label="$t('navbar.menu')"
             :aria-expanded="showMenu"
             class="navbar-item"
             @click="$emit('navbar-toggle')"
