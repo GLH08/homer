@@ -202,31 +202,10 @@ body #app.theme-homarr {
     }
   }
 
-  // Tag styling - small pill on right side
-  .tag {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    display: inline-flex;
-    align-items: center;
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.65rem;
-    font-weight: 500;
-    background-color: var(--highlight-primary);
-    color: #ffffff;
-    opacity: 0.8;
-    transition: all 0.2s ease;
-
-    .tag-text {
-      display: inline;
-    }
-
-    &:hover {
-      opacity: 1;
-      background-color: var(--highlight-primary);
-    }
-  }
+  // Tag: owned by base.scss (lane sliver, unfurls on hover).
+  // The legacy top-right pill rule that used to live here overrode
+  // the lane positioning (theme layer wins) and pushed the tag 8px
+  // below the lane, where overflow:hidden clipped it. Removed.
 
   // Section spacing - reduced
   #main-section {
